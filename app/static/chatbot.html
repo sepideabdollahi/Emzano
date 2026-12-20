@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>امضانو | پشتیبانی هوشمند</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'ui-sans-serif', 'system-ui'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        html,
+        body {
+            font-family: Vazirmatn, ui-sans-serif, system-ui;
+        }
+
+        /* اسکرول قشنگ‌تر */
+        #chatLog::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #chatLog::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, .18);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#456f74]">
+    <!-- هدر هماهنگ با پروژه -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200 text-gray-800">
+        <div class="max-w-[1050px] mx-auto px-4 py-3 flex items-center justify-between">
+            <a class="flex items-center gap-2 text-2xl font-extrabold text-emerald-700" href="landing.html">
+                <span class="inline-grid place-items-center w-9 h-9 rounded-lg bg-emerald-700 text-white">و</span>
+                امضانو
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-gray-700">
+                <a href="profile.html" class="hover:text-emerald-700 transition-colors">پروفایل</a>
+                <a href="signpage5.html" class="hover:text-emerald-700 transition-colors">کارتابل</a>
+                <a href="landing.html#guide" class="hover:text-emerald-700 transition-colors">راهنمای استفاده</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <a href="landing.html"
+                    class="px-3 py-2 rounded-xl border border-gray-300 hover:bg-gray-50 text-sm">بازگشت</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1050px] mx-auto px-4 py-8">
+        <div class="grid lg:grid-cols-12 gap-6">
+            <!-- پنل راهنما/سوالات پیشنهادی -->
+            <aside class="lg:col-span-4">
+                <div class="bg-white rounded-2xl shadow-lg border border-white/30 overflow-hidden">
+                    <div class="p-4 border-b bg-gradient-to-l from-emerald-700 to-emerald-900 text-white">
+                        <div class="font-extrabold text-lg">پشتیبانی هوشمند</div>
+                        <div class="text-sm opacity-90 mt-1">روی یکی از سوال‌ها بزنید تا ارسال شود.</div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        <div class="text-sm text-gray-700 font-semibold">سوال‌های پیشنهادی</div>
+                        <div id="quickQs" class="flex flex-wrap gap-2"></div>
+
+                        <div class="pt-3 border-t">
+                            <button id="btnClear"
+                                class="w-full px-4 py-2 rounded-xl border border-gray-300 hover:bg-gray-50 text-sm">
+                                پاک کردن گفتگو
+                            </button>
+                        </div>
+
+                        <div class="text-xs text-gray-500 leading-6">
+                            این نسخه برای پروژه دانشجویی است و پاسخ‌ها بر اساس FAQ تهیه‌شده برگردانده می‌شود.
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- پنل چت -->
+            <section class="lg:col-span-8">
+                <div class="bg-white rounded-2xl shadow-lg border border-white/30 overflow-hidden">
+                    <div class="p-4 border-b flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-2xl bg-emerald-700 text-white grid place-items-center font-extrabold">
+                                AI</div>
+                            <div>
+                                <div class="font-extrabold text-gray-800">پشتیبان امضانو</div>
+                                <div class="text-xs text-gray-500">پاسخ سریع به سوالات رایج</div>
+                            </div>
+                        </div>
+                        <div
+                            class="text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100">
+                            آنلاین
+                        </div>
+                    </div>
+
+                    <div id="chatLog"
+                        class="h-[520px] overflow-auto p-4 space-y-3 bg-gradient-to-b from-white to-emerald-50/40">
+                    </div>
+
+                    <div class="p-4 border-t bg-white">
+                        <div id="suggestBar" class="hidden mb-3">
+                            <div class="text-xs text-gray-500 mb-2">پیشنهادها</div>
+                            <div id="suggestChips" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input id="msg"
+                                class="flex-1 border rounded-xl px-4 py-3 outline-none focus:ring-4 focus:ring-emerald-100"
+                                placeholder="سوالتان را بنویسید یا از پیشنهادها انتخاب کنید..." />
+                            <button id="btnSend"
+                                class="px-5 py-3 rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition">
+                                ارسال
+                            </button>
+                        </div>
+                        <div class="mt-2 text-xs text-gray-500">Enter برای ارسال</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_CHAT = "/ai/chat";
+        const API_SUG = "/ai/suggestions";
+
+        const chatLog = document.getElementById("chatLog");
+        const msgEl = document.getElementById("msg");
+        const btnSend = document.getElementById("btnSend");
+        const btnClear = document.getElementById("btnClear");
+
+        const quickQs = document.getElementById("quickQs");
+        const suggestBar = document.getElementById("suggestBar");
+        const suggestChips = document.getElementById("suggestChips");
+
+        const LS_KEY = "emzano_chat_history_v2";
+
+        const urlParams = new URLSearchParams(location.search);
+        const PAGE_CTX = urlParams.get("page") || null;
+
+        function escapeHtml(s) {
+            return (s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        }
+        function scrollToBottom() { chatLog.scrollTop = chatLog.scrollHeight; }
+
+        function bubble({ role, text }) {
+            const isUser = role === "user";
+            const wrap = document.createElement("div");
+            wrap.className = "flex " + (isUser ? "justify-start" : "justify-end");
+
+            const b = document.createElement("div");
+            b.className = (isUser
+                ? "max-w-[85%] rounded-2xl rounded-tr-sm bg-emerald-700 text-white px-4 py-3 shadow"
+                : "max-w-[85%] rounded-2xl rounded-tl-sm bg-white border border-gray-200 text-gray-800 px-4 py-3 shadow-sm"
+            );
+            b.innerHTML = `<div class="text-sm leading-7">${escapeHtml(text)}</div>`;
+            wrap.appendChild(b);
+            return wrap;
+        }
+
+        function appendMessage(role, text, persist = true) {
+            const node = bubble({ role, text });
+            node.setAttribute("data-role", role);
+            node.setAttribute("data-text", text);
+            chatLog.appendChild(node);
+            scrollToBottom();
+            if (persist) saveHistory();
+        }
+
+        function typingIndicator() {
+            const wrap = document.createElement("div");
+            wrap.id = "typing";
+            wrap.className = "flex justify-end";
+            wrap.innerHTML = `
+      <div class="max-w-[70%] rounded-2xl rounded-tl-sm bg-white border border-gray-200 px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2 text-gray-500 text-sm">
+          <span class="inline-flex gap-1">
+            <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce"></span>
+            <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style="animation-delay:120ms"></span>
+            <span class="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style="animation-delay:240ms"></span>
+          </span>
+          در حال پاسخ...
+        </div>
+      </div>
+    `;
+            return wrap;
+        }
+
+        function setSuggestions(items) {
+            if (!items || !items.length) {
+                suggestBar.classList.add("hidden");
+                suggestChips.innerHTML = "";
+                return;
+            }
+            suggestBar.classList.remove("hidden");
+            suggestChips.innerHTML = "";
+            items.forEach(it => {
+                const q = (typeof it === "string") ? it : it.q;
+                const btn = document.createElement("button");
+                btn.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 hover:bg-emerald-100 transition";
+                btn.textContent = q;
+                btn.onclick = () => sendMessage(q);
+                suggestChips.appendChild(btn);
+            });
+        }
+
+        async function fetchSuggestions({ limit = 10, query = null } = {}) {
+            const u = new URL(API_SUG, location.origin);
+            u.searchParams.set("limit", String(limit));
+            if (PAGE_CTX) u.searchParams.set("page", PAGE_CTX);
+            if (query) u.searchParams.set("query", query);
+
+            const res = await fetch(u.toString(), { method: "GET" });
+            const data = await res.json();
+            return (data.items || []);
+        }
+
+        async function renderQuickQuestions() {
+            try {
+                const items = await fetchSuggestions({ limit: 10 });
+                quickQs.innerHTML = "";
+                items.forEach(it => {
+                    const btn = document.createElement("button");
+                    btn.className = "text-sm px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 transition";
+                    btn.textContent = it.q;
+                    btn.onclick = () => sendMessage(it.q);
+                    quickQs.appendChild(btn);
+                });
+            } catch {
+                // اگر به هر دلیل نشد، حداقل چیزی نشان بده
+                quickQs.innerHTML = `<div class="text-sm text-gray-500">پیشنهادها در دسترس نیست.</div>`;
+            }
+        }
+
+        async function sendMessage(text) {
+            const t = (text || "").trim();
+            if (!t) return;
+
+            setSuggestions(null);
+            appendMessage("user", t);
+
+            msgEl.value = "";
+            msgEl.focus();
+
+            const typing = typingIndicator();
+            chatLog.appendChild(typing);
+            scrollToBottom();
+
+            try {
+                const res = await fetch(API_CHAT, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: t, page: PAGE_CTX })
+                });
+
+                const data = await res.json();
+                typing.remove();
+
+                appendMessage("bot", data.reply || "پاسخی دریافت نشد.");
+                if (data.suggestions && data.suggestions.length) setSuggestions(data.suggestions);
+
+                // بعد از هر پاسخ، quick suggestions را هم آپدیت کن (محبوبیت‌ها تغییر می‌کند)
+                renderQuickQuestions();
+
+            } catch (e) {
+                typing.remove();
+                appendMessage("bot", "مشکل اتصال به سرور. لطفاً دوباره تلاش کنید.");
+                setSuggestions(null);
+            }
+        }
+
+        function saveHistory() {
+            const items = [];
+            chatLog.querySelectorAll("[data-role]").forEach(node => {
+                items.push({ role: node.getAttribute("data-role"), text: node.getAttribute("data-text") });
+            });
+            localStorage.setItem(LS_KEY, JSON.stringify(items));
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (!raw) return false;
+                JSON.parse(raw).forEach(m => appendMessage(m.role, m.text, false));
+                return true;
+            } catch { return false; }
+        }
+
+        // Debounce برای autocomplete
+        let tmr = null;
+        msgEl.addEventListener("input", () => {
+            const v = msgEl.value.trim();
+            clearTimeout(tmr);
+            if (v.length < 2) {
+                setSuggestions(null);
+                return;
+            }
+            tmr = setTimeout(async () => {
+                try {
+                    const items = await fetchSuggestions({ limit: 6, query: v });
+                    setSuggestions(items);
+                } catch {
+                    setSuggestions(null);
+                }
+            }, 180);
+        });
+
+        btnSend.onclick = () => sendMessage(msgEl.value);
+        msgEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage(msgEl.value);
+            }
+        });
+
+        btnClear.onclick = () => {
+            localStorage.removeItem(LS_KEY);
+            chatLog.innerHTML = "";
+            setSuggestions(null);
+            appendMessage("bot", "گفتگو پاک شد. از پیشنهادها استفاده کنید یا سوالتان را بنویسید.");
+            renderQuickQuestions();
+        };
+
+        // Init
+        (async () => {
+            const hasHistory = loadHistory();
+            await renderQuickQuestions();
+
+            if (!hasHistory) {
+                const pageHint = PAGE_CTX ? ` (مرتبط با ${PAGE_CTX})` : "";
+                appendMessage("bot", `سلام! پیشنهادهای بالا${pageHint} را می‌توانید با یک کلیک ارسال کنید 🙂`, true);
+            }
+        })();
+    </script>
+</body>
+
+</html>
